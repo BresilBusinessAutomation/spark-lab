@@ -13,19 +13,23 @@ nothing to install, build or test.
 - `js/core.js` — colours, characters, audio, speech/voices, dialogue, scene engine
 - `js/circuit.js` — circuit board: parts with pins, wires drawn pin to pin, small nodal
   simulator (`Board` class)
-- `js/chapters.js` — the story chapters, `ch1`..`ch12`, each an async function
+- `js/chapters.js` — the story chapters, `ch1`..`ch13`, each an async function
 - `js/app.js` — menus, story map, workshop, pals, grown-up corner, progress
 
 The four scripts are plain (non-module) `<script>` tags loaded in this order:
 **core, circuit, chapters, app**. Top-level `const`/`function` declarations are shared
-globals, so the order matters — `app.js` refers to `ch1`..`ch12` from `chapters.js`, and
+globals, so the order matters — `app.js` refers to `ch1`..`ch13` from `chapters.js`, and
 `chapters.js` uses helpers from `core.js` and `circuit.js`.
 
 ## Chapters
 
 `CHAPS` in `js/app.js` is the ordered list shown on the story map; each entry's `run`
-points at a `chN` function in `js/chapters.js`. Twelve chapters, "Meet Zip" through
-"Pip & the guitar".
+points at a `chN` function in `js/chapters.js`. Thirteen chapters, "Meet Zip" through
+"Dots and dashes". Each entry also carries a `build`: a real-world activity shown on
+that chapter's completion screen and listed in the Grown-up corner.
+
+The story map lays chapters out four to a row, or five once there are more than twelve;
+`showMap` in `js/app.js` works that out from `CHAPS.length`.
 
 ## Saved state
 

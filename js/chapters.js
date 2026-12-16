@@ -765,3 +765,103 @@ async function rock(){
   await waitUntil(()=>won);await wait(1500);
   await line('pip','You are a ROCK STAR!','ROCK STAR!');
 }
+
+/* ================= 13. Dots and dashes ================= */
+const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..'};
+const UNMORSE={};for(const k in MORSE)UNMORSE[MORSE[k]]=k;
+const saySym=c=>c==='.'?'dot':'dash';
+const sayCode=L=>MORSE[L].split('').map(saySym).join(' ');
+/* one dot or dash, drawn at x,y */
+const mark=(c,x,y,col)=>c==='.'
+  ?`<circle cx="${(+x).toFixed(1)}" cy="${y}" r="8" fill="${col}" stroke="${I}" stroke-width="2.5"/>`
+  :`<rect x="${(x-17).toFixed(1)}" y="${y-8}" width="34" height="16" rx="8" fill="${col}" stroke="${I}" stroke-width="2.5"/>`;
+
+async function ch13(){
+  /* A: where Morse came from, with a key tapping down a wire the whole time */
+  stage();
+  label(500,240,'One long wire','a whole country apart');
+  el('path',{d:'M250 300 H800',stroke:'#C9D3E3','stroke-width':10,fill:'none'});
+  const keyG=g('',200,300);
+  const drawKey=d=>keyG.innerHTML=`<rect x="-86" y="38" width="180" height="20" rx="9" fill="#B8C5DB" stroke="${I}" stroke-width="4"/>`
+    +`<circle cx="-62" cy="22" r="9" fill="${I}"/>`
+    +`<g transform="rotate(${d?8:0} -62 22)"><rect x="-62" y="14" width="128" height="14" rx="7" fill="${C.grey}" stroke="${I}" stroke-width="3"/>`
+    +`<circle cx="58" cy="21" r="21" fill="${C.yellow}" stroke="${I}" stroke-width="4"/></g>`;
+  drawKey(false);
+  label(200,390,'Key','you tap this');
+  const marks=el('g');const snd=g('',870,290,.9);label(870,390,'Sounder','it clicks');
+  const SEQ='...---...';const t0=performance.now()/1000;
+  addTick(()=>{const now=performance.now()/1000-t0;let h='',arrive=false,tap=false;
+    for(let i=0;i<SEQ.length;i++){const q=((now*.13+i*.085)%1);const x=250+q*550;
+      h+=mark(SEQ[i],x,300,C.yellow);if(q>.94)arrive=true;if(q<.05)tap=true;}
+    marks.innerHTML=h;drawKey(tap);snd.innerHTML=CH.buzz({on:arrive});});
+  await talk([
+    ['zip','Long ago a message could only travel as fast as a horse or a ship. A letter across the country took weeks.','Messages were SLOW'],
+    ['zip','An American painter called Samuel Morse was sent a letter saying his wife was ill. It reached him far too late. He decided a message should travel faster than any horse.','Samuel Morse'],
+    ['zip','So with his friend Alfred Vail he built the telegraph: one long wire, a battery, and a switch called a KEY.','Wire, battery, key'],
+    ['zip','Press the key and electricity runs all the way down the wire and clicks a sounder far away. A short press is a DOT. A long press is a DASH.','Short = dot, long = dash'],
+    ['zip','In 1844 the first line opened between Washington and Baltimore. The very first message tapped down it was: WHAT HATH GOD WROUGHT.','The first message, 1844'],
+    ['zip','Ships tapped dot dot dot, dash dash dash, dot dot dot when they needed help. S O S! They stopped using it in 1999 when satellites took over, but radio fans still tap Morse today.','S O S!']]);
+  /* B: build the telegraph */
+  stage();
+  const b=new Board();
+  const bolt=b.add('bolt',190,330),sw=b.add('swish',500,180),bz=b.add('buzz',810,320);
+  b.wire(b.pin(bolt,'p'),b.pin(sw,'a'),{fixed:true});
+  b.ghost(b.pin(sw,'b'),b.pin(bz,'a'));b.ghost(b.pin(bz,'b'),b.pin(bolt,'n'));
+  say('zip','Let us build one! A telegraph is the simplest circuit there is: a battery, a key, and a sounder. Draw the two dotted wires.','Build the telegraph!');
+  await waitUntil(()=>b.ghostsDone());await wait(400);
+  say('zip','Now tap Swish. He is your key!','Tap your key!');
+  await waitUntil(()=>bz.on);await wait(900);
+  await line('buzz','Bzzt! Your press ran right round the loop and made me click. That is a telegraph!','Bzzt! A telegraph!');
+  /* C: tap out real Morse */
+  stage();
+  const chart=g('',500,86);
+  const nextB=sbtn(900,245,'Next',{w:130,size:24});nextB.style.display='none';
+  const keyB=holdBtn(235,330,'KEY',84,C.yellow);
+  label(235,437,'Hold me','short = dot, long = dash');
+  const lampG=g('',750,300,1.15);label(750,400,'Sounder','');
+  const tape=g('',500,520);
+  const tone=loopSound('square',680,2600);
+  let sym='',out='',lastUp=0,downAt=0,wasDown=false,free=false,fin=false;
+  const tasks=[['E'],['T'],['S','O','S']];let ti=0,li=0;
+  function drawChart(){
+    if(free){let h='';const A=Object.keys(MORSE);
+      A.forEach((L,i)=>{const r=Math.floor(i/9),c=i%9;const x=(c-4)*92,y=r*46-14;
+        h+=`<g transform="translate(${x} ${y})"><text y="0" text-anchor="middle" ${FONT} font-size="19" fill="${I}">${L}</text>`
+          +`<text y="17" text-anchor="middle" ${FONT} font-size="13" fill="${C.grey}">${MORSE[L].split('').join(' ')}</text></g>`;});
+      chart.innerHTML=h;return;}
+    const t=tasks[ti]||[];
+    chart.innerHTML=t.map((L,i)=>{const on=i<li,x=(i-(t.length-1)/2)*150;
+      return `<g transform="translate(${x} 0)"><rect x="-62" y="-36" width="124" height="72" rx="18" fill="${on?'#E6F6EE':'#fff'}" stroke="${on?'#127A4A':I}" stroke-width="4"/>`
+        +`<text y="-6" text-anchor="middle" ${FONT} font-size="30" fill="${I}">${L}</text>`
+        +`<text y="22" text-anchor="middle" ${FONT} font-size="20" fill="${C.grey}">${MORSE[L].split('').join(' ')}</text></g>`;}).join('');}
+  addTick(dt=>{const now=performance.now();
+    if(keyB.held&&!wasDown){wasDown=true;downAt=now;tone.set(.1);}
+    if(!keyB.held&&wasDown){wasDown=false;sym+=(now-downAt<350?'.':'-');lastUp=now;tone.set(0);}
+    if(sym&&!keyB.held&&now-lastUp>1200){const L=UNMORSE[sym];sym='';
+      if(L){out+=L;sfx.ding();onLetter(L);}else{sfx.bonk();say('zip','Hmm, that is not a letter. Have another go.','Not a letter!');}}
+    lampG.innerHTML=(keyB.held?`<circle r="78" fill="${C.yellow}" opacity=".35"/>`:'')+CH.buzz({on:keyB.held});
+    const gap=sym&&!keyB.held?Math.min(1,(now-lastUp)/1200):0;
+    let h=`<rect x="-430" y="-46" width="860" height="92" rx="22" fill="#FFF8E1" stroke="${I}" stroke-width="4"/>`
+      +`<text x="-410" y="10" ${FONT} font-size="34" fill="${I}">${esc(out)}</text>`;
+    sym.split('').forEach((c,i)=>{h+=mark(c,170+i*42,0,C.orange);});
+    if(gap)h+=`<rect x="-80" y="30" width="${(160*gap).toFixed(0)}" height="8" rx="4" fill="#2BB673"/>`;
+    tape.innerHTML=h;});
+  function onLetter(L){
+    if(free)return;
+    const t=tasks[ti];
+    if(L===t[li]){li++;drawChart();
+      if(li>=t.length){ti++;li=0;out='';
+        if(ti>=tasks.length){free=true;drawChart();nextB.style.display='';
+          say('zip','Brilliant! Now tap anything you like. Here is the whole code. Tap Next when you are done.','Tap anything you like!');}
+        else startTask();}}
+    else{sfx.bonk();li=0;out='';drawChart();say('zip','Not quite. Start that one again.','Try again!');}}
+  function startTask(){drawChart();const t=tasks[ti];
+    say('zip',`Send ${t.join('')}. ${t.map(L=>L+' is '+sayCode(L)).join(', then ')}. Wait a moment after each letter, and watch the green bar fill.`,`Send ${t.join('')}`);}
+  tapper(nextB,()=>{fin=true;});
+  await line('zip','Here is your own key. A quick tap is a DOT. Hold it down for a DASH. Stop for a moment and I will write your letter down.','Tap dots and dashes!');
+  startTask();
+  await waitUntil(()=>fin);
+  tone.set(0);
+  await talk([['zip','You can send Morse code! Dots and dashes, one wire, and a message can cross the world.','You can send Morse!'],
+    ['buzz','Bzzt bzzt! Go and tap a secret message to somebody.','Tap a secret message!']]);
+}
