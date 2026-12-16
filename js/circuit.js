@@ -13,6 +13,8 @@ const PD={
   buzz:{pins:[['a',-46,8],['b',46,8]],label:()=>['Buzz','buzzer'],draw:p=>`<g transform="scale(.7)">${CH.buzz({on:p.on})}</g>`,key:p=>p.on?Math.random():'off',lab:[0,52],pinLab:()=>['+','−']},
   boomer:{pins:[['a',-46,22],['b',46,22]],label:()=>['Boomer','speaker'],draw:p=>`<g transform="scale(.52)">${CH.boomer({pulse:p.on?(Math.sin(performance.now()/40)+1)/2:0})}</g>`,key:p=>p.on?Math.random():'off',lab:[0,62],pinLab:()=>['+','−']},
   tran:{pins:[['c',-30,64],['b',0,70],['e',30,64]],label:()=>['Tran','transistor'],draw:p=>`<g transform="scale(.8)">${CH.tran({open:p.open>.3})}</g><path d="M-12 50 L-30 64 M0 52 L0 70 M12 50 L30 64" stroke="#9AA3B5" stroke-width="5" stroke-linecap="round"/>${p.open>.02?`<rect x="-46" y="-70" width="92" height="12" rx="6" fill="#E3EAF6"/><rect x="-46" y="-70" width="${(92*p.open).toFixed(0)}" height="12" rx="6" fill="${C.yellow}"/>`:''}`,key:p=>`${(p.open*10|0)}`,lab:[0,-88],pinLab:()=>['+','button','−']},
+  key:{pins:[['a',-88,34],['b',88,34]],label:()=>['Key','press and hold'],draw:p=>keyArt(p.closed)+`<path d="M-66 34 H-88 M66 34 H88" stroke="#9AA3B5" stroke-width="5"/>`,key:p=>`${p.closed}`,lab:[0,72],pinLab:()=>['+','−']},
+  sounder:{pins:[['a',-76,28],['b',76,28]],label:()=>['Sounder','it taps'],draw:p=>sounderArt(p.on)+`<path d="M-58 28 H-76 M58 28 H76" stroke="#9AA3B5" stroke-width="5"/>`,key:p=>`${p.on}`,lab:[0,62],pinLab:()=>['+','−']},
   touch:{pins:[['a',-46,0],['b',46,0]],label:()=>['Touch pad',''],draw:p=>`<rect x="-30" y="-30" width="60" height="60" rx="14" fill="${p.held?'#FFE066':'#F2C230'}" stroke="${I}" stroke-width="4"/><path d="M-14 12 a14 14 0 0 1 28 0 M-20 14 a20 20 0 0 1 40 0 M-8 10 a8 8 0 0 1 16 0" stroke="#8A5A00" stroke-width="3" fill="none" stroke-linecap="round" transform="translate(0 -6)"/><path d="M-30 0 H-46 M30 0 H46" stroke="#9AA3B5" stroke-width="5"/>`,key:p=>`${p.held}`,lab:[0,50],pinLab:()=>['+','−']},
   rail:{pins:Array.from({length:6},(_,i)=>['r'+i,-160+i*64,0]),label:p=>[p.sign==='+'?'Plus rail':'Minus rail',''],draw:p=>`<rect x="-180" y="-12" width="360" height="24" rx="12" fill="${p.sign==='+'?'#FFD9D6':'#D9E4FF'}" stroke="${p.sign==='+'?C.red:C.blue}" stroke-width="4"/><text x="-196" y="9" text-anchor="middle" ${FONT} font-size="26" fill="${p.sign==='+'?C.red:C.blue}">${p.sign==='+'?'+':'−'}</text>`,key:()=>'r',lab:null},
   /* guitar parts: wiring only */
@@ -31,6 +33,17 @@ function denormPts(n,A,B){const dx=B.x-A.x,dy=B.y-A.y;return n.map(([t,u])=>({x:
 function smoothPath(q){if(!q||q.length<2)return '';let d=`M${q[0].x.toFixed(1)} ${q[0].y.toFixed(1)}`;if(q.length===2)return d+` L${q[1].x.toFixed(1)} ${q[1].y.toFixed(1)}`;
   for(let i=1;i<q.length-1;i++){const mx=(q[i].x+q[i+1].x)/2,my=(q[i].y+q[i+1].y)/2;d+=` Q${q[i].x.toFixed(1)} ${q[i].y.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;}
   const L=q[q.length-1];return d+` L${L.x.toFixed(1)} ${L.y.toFixed(1)}`;}
+/* telegraph key and sounder, drawn the same way as parts and in the chapter */
+function keyArt(c){return `<rect x="-66" y="26" width="132" height="16" rx="8" fill="#B8C5DB" stroke="${I}" stroke-width="4"/>`
+  +`<circle cx="-44" cy="14" r="7" fill="${I}"/>`
+  +`<g transform="rotate(${c?9:0} -44 14)"><rect x="-46" y="6" width="100" height="12" rx="6" fill="${C.grey}" stroke="${I}" stroke-width="3"/>`
+  +`<circle cx="48" cy="12" r="19" fill="${c?C.orange:C.yellow}" stroke="${I}" stroke-width="4"/></g>`;}
+function sounderArt(on){return `<rect x="-58" y="20" width="116" height="16" rx="8" fill="#B8C5DB" stroke="${I}" stroke-width="4"/>`
+  +`<rect x="-34" y="-14" width="24" height="34" rx="5" fill="#D9792B" stroke="${I}" stroke-width="3"/>`
+  +`<rect x="8" y="-14" width="24" height="34" rx="5" fill="#D9792B" stroke="${I}" stroke-width="3"/>`
+  +`<circle cx="-54" cy="-26" r="7" fill="${I}"/>`
+  +`<g transform="rotate(${on?7:0} -54 -26)"><rect x="-56" y="-33" width="108" height="13" rx="6" fill="${C.grey}" stroke="${I}" stroke-width="3"/></g>`
+  +(on?`<path d="M60 -32 q12 -8 2 -20 M76 -26 q12 -8 2 -20" stroke="${C.orange}" stroke-width="4" fill="none" stroke-linecap="round"/>`:'');}
 let WID=0;
 class Board{
   constructor(opts={}){
@@ -75,7 +88,7 @@ class Board{
   /* ---- pointer ---- */
   down(e){const pin=e.target.closest('.pin'),part=e.target.closest('.part'),wh=e.target.closest('.wirehit');
     if(pin&&this.o.canWire){e.preventDefault();A();const p=this.parts.find(q=>q.id==pin.dataset.pid);this.drag={kind:'wire',from:{p,k:+pin.dataset.k},pts:[this.pinPos({p,k:+pin.dataset.k})]};this.tmp=el('path',{fill:'none',stroke:C.orange,'stroke-width':9,'stroke-linecap':'round',opacity:.8},this.dragL);sfx.pick();return;}
-    if(part){e.preventDefault();A();const p=this.parts.find(q=>q.id==part.dataset.part);const pt=toSvg(e);this.drag={kind:'part',p,start:pt,off:{x:pt.x-p.x,y:pt.y-p.y},moved:false};if(p.type==='touch'){p.held=true;this.dirty=true;}return;}
+    if(part){e.preventDefault();A();const p=this.parts.find(q=>q.id==part.dataset.part);const pt=toSvg(e);this.drag={kind:'part',p,start:pt,off:{x:pt.x-p.x,y:pt.y-p.y},moved:false};if(p.type==='touch'){p.held=true;this.dirty=true;}else if(p.type==='key'){p.closed=true;this.dirty=true;}return;}
     if(wh&&this.o.deleteWires){const w=this.wires.find(x=>x.id==wh.dataset.wid);if(w&&!w.fixed){sfx.cut();this.rmWire(w);this.emit('cut',w);}}}
   move(e){if(!this.drag)return;const pt=toSvg(e);
     if(this.drag.kind==='wire'){const q=this.drag.pts,l=q[q.length-1];if(Math.hypot(pt.x-l.x,pt.y-l.y)>10)q.push({x:pt.x,y:pt.y});this.tmp.setAttribute('d',smoothPath(q.concat([{x:pt.x,y:pt.y}])));return;}
@@ -85,7 +98,7 @@ class Board{
     if(d.kind==='wire'){this.tmp.remove();let best=null,bd=34;this.parts.forEach(p=>PD[p.type].pins.forEach((pd,k)=>{const P={x:p.x+pd[1],y:p.y+pd[2]};const dd=Math.hypot(P.x-pt.x,P.y-pt.y);if(dd<bd&&!(p===d.from.p&&k===d.from.k)){bd=dd;best={p,k};}}));
       if(best){if(this.o.allow&&!this.o.allow(d.from,best)){sfx.bonk();return;}const A=this.pinPos(d.from),B=this.pinPos(best);const q=d.pts.concat([{x:pt.x,y:pt.y}]);q[0]=A;q[q.length-1]=B;
       const w=this.wire(d.from,best,{pts:q.length>2?normPts(q,A,B):null});if(w){sfx.snap();this.emit('wire',w);}}return;}
-    const p=d.p;if(p.type==='touch'){p.held=false;this.dirty=true;}
+    const p=d.p;if(p.type==='touch'){p.held=false;this.dirty=true;}else if(p.type==='key'){p.closed=false;this.dirty=true;}
     if(d.moved){if(this.o.onDrop)this.o.onDrop(p,pt);this.emit('change');return;}
     this.tap(p);}
   tap(p){const o=p.o||{};let did=true;
@@ -105,7 +118,7 @@ class Board{
   step(dt){
     const P=this.parts;let N=0;P.forEach(p=>{p.n=PD[p.type].pins.map(()=>N++);});
     if(N===0)return;
-    const sim=P.filter(p=>PD[p.type].pins.length&&['bolt','glow','dot','rez','swish','cap','spinny','buzz','boomer','tran','touch','rail'].includes(p.type));
+    const sim=P.filter(p=>PD[p.type].pins.length&&['bolt','glow','dot','rez','swish','key','cap','spinny','buzz','sounder','boomer','tran','touch','rail'].includes(p.type));
     let V=new Float64Array(N);
     for(let it=0;it<16;it++){
       const G=new Float64Array(N*N),B=new Float64Array(N);
@@ -118,6 +131,8 @@ class Board{
         case 'dot':if(!p.burnt&&p.on){const[a,k]=p.rev?[n[1],n[0]]:[n[0],n[1]];Gs(a,k,.2);Is(k,a,.4);}break;
         case 'rez':Gs(n[0],n[1],1/p.R);break;
         case 'swish':if(p.closed)Gs(n[0],n[1],50);break;
+        case 'key':if(p.closed)Gs(n[0],n[1],50);break;
+        case 'sounder':Gs(n[0],n[1],1/60);break;
         case 'cap':if(dt>0){const Gc=.02/dt;Gs(n[0],n[1],Gc);Is(n[1],n[0],Gc*p.vc);}break;
         case 'spinny':Gs(n[0],n[1],.1);break;
         case 'buzz':Gs(n[0],n[1],1/60);break;
@@ -142,6 +157,7 @@ class Board{
       case 'cap':p.vc=v(0)-v(1);p.fill=clamp(Math.abs(p.vc)/3);break;
       case 'spinny':p.I=(v(0)-v(1))*.1;p.speed=clamp(p.I/.25,-1,1);p.angle+=dt*p.speed*18;break;
       case 'buzz':p.I=(v(0)-v(1))/60;p.on=Math.abs(p.I)>.01;this.sound(p,p.on?.06:0,'square',380,1800);break;
+      case 'sounder':{p.I=(v(0)-v(1))/60;const so=Math.abs(p.I)>.01;if(so!==p.on){p.on=so;sfx.click();}break;}
       case 'boomer':p.I=(v(0)-v(1))/8;p.on=Math.abs(p.I)>.02;this.sound(p,p.on?.1:0,'triangle',330,3000);break;
       case 'tran':p.open=clamp(p.ib/20e-6);break;
     }});

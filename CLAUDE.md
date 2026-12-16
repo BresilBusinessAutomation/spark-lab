@@ -25,7 +25,8 @@ globals, so the order matters — `app.js` refers to `ch1`..`ch13` from `chapter
 
 `CHAPS` in `js/app.js` is the ordered list shown on the story map; each entry's `run`
 points at a `chN` function in `js/chapters.js`. Thirteen chapters, "Meet Zip" through
-"Dots and dashes". Each entry also carries a `build`: a real-world activity shown on
+"Pip & the guitar"; Morse code sits at 12, before the guitar, because the pickup is
+an application of the same idea. Each entry also carries a `build`: a real-world activity shown on
 that chapter's completion screen and listed in the Grown-up corner.
 
 The story map lays chapters out four to a row, or five once there are more than twelve;

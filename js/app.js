@@ -12,8 +12,8 @@ const CHAPS=[
   {name:'Magnet magic',topic:'Electromagnets and motors',char:'spinny',opts:{mood:'grin'},run:ch9,pals:['spinny','buzz'],parts:['spinny','buzz'],build:'Nail electromagnet: big iron nail, enamelled copper wire, a D battery, paper clips. Short bursts only, the wire gets warm.'},
   {name:'Boomer & Mic',topic:'Speakers and microphones',char:'boomer',run:ch10,pals:['boomer','mic'],parts:['boomer'],build:'Paper-cup speaker: a coil of enamelled wire, a strong magnet (grown-up holds it) and an old headphone cable.'},
   {name:"Tran's gate",topic:'Transistors',char:'tran',run:ch11,pals:['tran'],parts:['tran','touch'],build:'Touch-light kit: 2 small transistors, an LED, resistors and a 9V battery.'},
-  {name:'Pip & the guitar',topic:'Pickups, wiring, ground',char:'pip',opts:{mood:'cool'},run:ch12,pals:['pip','knobby'],parts:[],build:'Squier Strat wiring and soldering. A grown-up does all the iron work.'},
-  {name:'Dots and dashes',topic:'Morse code and the telegraph',char:'buzz',run:ch13,pals:[],parts:[],build:'Build a telegraph you keep. On a cardboard base: a clothes peg with foil taped to both jaws for the key, 2 AA batteries, and a buzzer (or an LED with a 100 ohm resistor). Squeeze the peg to send. Tape a Morse chart beside it, run a long wire to a second one in another room, and send each other secret messages.'}
+  {name:'Dots and dashes',topic:'Morse code and the telegraph',char:'buzz',run:ch12,pals:[],parts:[],build:'Build a telegraph you keep. On a cardboard base: a clothes peg with foil taped to both jaws for the key, 2 AA batteries, and a buzzer (or an LED with a 100 ohm resistor). Squeeze the peg to send. Tape a Morse chart beside it, run a long wire to a second one in another room, and send each other secret messages.'},
+  {name:'Pip & the guitar',topic:'Pickups, wiring, ground',char:'pip',opts:{mood:'cool'},run:ch13,pals:['pip','knobby'],parts:[],build:'Squier Strat wiring and soldering. A grown-up does all the iron work.'}
 ];
 const PALS=[
   ['zip','electron',"I'm Zip, an electron! When lots of us zoom together, that's electricity!"],
